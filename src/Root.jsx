@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import App from './App.jsx';
+import PfcExplorer from './PfcExplorer.jsx';
 import Scenarios2035 from './Scenarios2035.jsx';
 import Footer from './components/Footer.jsx';
 import DataTab from './DataTab.jsx';
 import './Scenarios2035.css';
 
 const TABS = [
+  ['energy', 'Energy 2035'],
   ['explorer', 'PFC explorer'],
   ['scenarios', 'Scenarios 2035 (ML)'],
   ['whatif', 'What if?'],
@@ -14,7 +16,7 @@ const TABS = [
 ];
 const fromHash = () => {
   const h = window.location.hash.replace('#', '');
-  return TABS.some(([id]) => id === h) ? h : 'explorer';
+  return TABS.some(([id]) => id === h) ? h : 'energy';
 };
 
 export default function Root() {
@@ -33,7 +35,7 @@ export default function Root() {
         ))}
       </nav>
       {/* one Scenarios2035 instance for the three ML tabs keeps data, selection and what-if state when switching */}
-      {tab === 'explorer' ? <App /> : tab === 'data' ? <DataTab /> : <Scenarios2035 view={tab} />}
+      {tab === 'energy' ? <App /> : tab === 'explorer' ? <PfcExplorer /> : tab === 'data' ? <DataTab /> : <Scenarios2035 view={tab} />}
       <Footer />
     </>
   );
