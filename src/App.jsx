@@ -50,7 +50,7 @@ export default function App() {
   const [week, setWeek] = useState(0);
   const [showStress, setShowStress] = useState(true);
   // map layers (only affect the map, not the tables)
-  const [layers, setLayers] = useState({ nuclear: true, hydro: true, pv: true, battery: true });
+  const [layers, setLayers] = useState({ nuclear: true, hydro: true, pv: true, battery: true, borders: false });
   const toggleLayer = (k) => (e) => setLayers((l) => ({ ...l, [k]: e.target.checked }));
   const [selected, setSelected] = useState(null);
 
@@ -143,7 +143,7 @@ export default function App() {
               <div className="panel-h">
                 <h2>Generation map · nuclear, hydro &amp; solar</h2>
                 <span className="map-toggles" role="group" aria-label="Map layers">
-                  {[['nuclear', 'Nuclear', 'var(--series-2)'], ['hydro', 'Hydro', 'var(--series-1)'], ['pv', 'PV', 'var(--series-4)'], ['battery', 'Battery installations', '#1e7b4e']].map(([k, label, c]) => (
+                  {[['nuclear', 'Nuclear', 'var(--series-2)'], ['hydro', 'Hydro', 'var(--series-1)'], ['pv', 'PV', 'var(--series-4)'], ['battery', 'Battery installations', '#1e7b4e'], ['borders', 'Capacity at borders', '#e07b39']].map(([k, label, c]) => (
                     <label key={k} className="chk"><input type="checkbox" checked={layers[k]} onChange={toggleLayer(k)} style={{ accentColor: c }} /> {label}</label>
                   ))}
                   <span className="map-toggles-sep" aria-hidden="true" />

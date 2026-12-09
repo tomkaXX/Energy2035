@@ -29,7 +29,34 @@ function stressFor(p, clim, year, nukes) {
 const STATUS_LABEL = { good: 'Low', warning: 'Moderate', serious: 'High', critical: 'Very high' };
 const STATUS_ICON = { good: '●', warning: '▲', serious: '◆', critical: '✖' };
 
-const ALL_LAYERS = { nuclear: true, hydro: true, pv: true, battery: true };
+const ALL_LAYERS = { nuclear: true, hydro: true, pv: true, battery: true, borders: false };
+
+// Cross-border exchange (Swissgrid Energieübersicht CH, public/pfc2035/border_exchange.json)
+// anchor = point on the border (lon, lat), dir = outward direction on screen, label = where the text box goes
+export const BORDER_COLORS = { export: '#e07b39', import: '#7b5cc4' };
+const BORDERS = [
+  { id: 'DE', anchor: [8.93, 47.665], dir: [0, -1], label: { dx: 20, dy: -6, align: 'start' } },
+  { id: 'FR', anchor: [6.33, 46.73], dir: [-1, 0], label: { dx: -8, dy: 30, align: 'start' } },
+  { id: 'AT', anchor: [10.2, 46.93], dir: [1, 0], label: { dx: 16, dy: 34, align: 'end' } },
+  { id: 'IT', anchor: [8.86, 46.03], dir: [0, 1], label: { dx: 22, dy: 6, align: 'start' } },
+];
+const BORDER_MAX_GWH = 26500; // fixed scale over 2009-2026, so years stay comparable
+const ARROW_LEN = 54;
+const arrowW = (gwh) => 1.5 + 15 * Math.min(1, (gwh || 0) / BORDER_MAX_GWH);
+const twh = (gwh, d = 1) => (gwh / 1000).toLocaleString('de-CH', { maximumFractionDigits: d, minimumFractionDigits: d });
+
+// filled arrow from (x1,y1) to (x2,y2) with shaft width w
+function arrowPath(x1, y1, x2, y2, w) {
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  const ux = (x2 - x1) / len; const uy = (y2 - y1) / len;
+  const px = -uy; const py = ux;
+  const head = Math.min(len * 0.45, Math.max(7, w * 1.25));
+  const hw = Math.max(w * 0.95, 5);
+  const bx = x2 - ux * head; const by = y2 - uy * head;
+  const pt = (x, y) => `${x.toFixed(1)},${y.toFixed(1)}`;
+  return `M${pt(x1 + px * w / 2, y1 + py * w / 2)} L${pt(bx + px * w / 2, by + py * w / 2)} L${pt(bx + px * hw, by + py * hw)} `
+    + `L${pt(x2, y2)} L${pt(bx - px * hw, by - py * hw)} L${pt(bx - px * w / 2, by - py * w / 2)} L${pt(x1 - px * w / 2, y1 - py * w / 2)} Z`;
+}
 
 // Battery storage (BESS) status colours, as in the SRF/Swissolar map (June 2026), lightly adjusted for contrast
 // solid = operational or completed by end 2026; outline = in development (until 2030) / proposal
@@ -57,10 +84,13 @@ export default function SwissMap({ year, clim, nukes, showStress, selected, onSe
   const [hover, setHover] = useState(null);
   const [pv, setPv] = useState(null);         // PV by canton + large plants (public/pfc2035/pv_map.json)
   const [pvHover, setPvHover] = useState(null);
+  const [bx, setBx] = useState(null);         // yearly cross-border exchange (public/pfc2035/border_exchange.json)
+  const [borderYear, setBorderYear] = useState(2025);
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}ch.json`).then((r) => r.json()).then(setTopo).catch(() => setTopo(null));
     fetch(`${import.meta.env.BASE_URL}pfc2035/pv_map.json?v=${__BUILD_ID__}`).then((r) => (r.ok ? r.json() : null)).then(setPv).catch(() => setPv(null));
+    fetch(`${import.meta.env.BASE_URL}pfc2035/border_exchange.json?v=${__BUILD_ID__}`).then((r) => (r.ok ? r.json() : null)).then(setBx).catch(() => setBx(null));
   }, []);
 
   const geo = useMemo(() => {
@@ -138,6 +168,33 @@ export default function SwissMap({ year, clim, nukes, showStress, selected, onSe
     }).sort((a, b) => b.power_mw - a.power_mw);
     return { cantons, large, batteries };
   }, [geo, pv]);
+  const bxYears = bx?.years || [];
+  const bxMin = bxYears.length ? bxYears[0].year : 2009;
+  const bxMax = bxYears.length ? bxYears[bxYears.length - 1].year : 2026;
+  const bxYear = bxYears.find((y) => y.year === borderYear) || bxYears[bxYears.length - 1];
+  const borderArrows = useMemo(() => {
+    if (!geo || !bxYear) return [];
+    return BORDERS.map((b) => {
+      const d = bxYear.borders[b.id];
+      if (!d) return null;
+      const [ax, ay] = geo.projection(b.anchor);
+      const [dx, dy] = b.dir;
+      const px = -dy; const py = dx;
+      const wE = arrowW(d.export_gwh); const wI = arrowW(d.import_gwh);
+      const gap = 3;
+      const oE = (wE + wI) / 4 + gap / 2 + (wE - wI) / 4; // centre offsets so the two shafts sit side by side
+      const oI = -((wE + wI) / 4 + gap / 2 - (wE - wI) / 4);
+      const h = ARROW_LEN / 2;
+      const ex = ax + px * oE; const ey = ay + py * oE; // export: inside -> outside
+      const ix = ax + px * oI; const iy = ay + py * oI; // import: outside -> inside
+      return {
+        ...b, d, ax, ay,
+        exportPath: arrowPath(ex - dx * h, ey - dy * h, ex + dx * h, ey + dy * h, wE),
+        importPath: arrowPath(ix + dx * h, iy + dy * h, ix - dx * h, iy - dy * h, wI),
+        lx: ax + b.label.dx + (b.dir[0] !== 0 ? 0 : Math.max(wE, wI)), ly: ay + b.label.dy,
+      };
+    }).filter(Boolean);
+  }, [geo, bxYear]);
   const fmtN = (v, d = 0) => (v == null || Number.isNaN(v) ? '–' : Number(v).toLocaleString('de-CH', { maximumFractionDigits: d, minimumFractionDigits: d }));
 
   return (
@@ -195,8 +252,38 @@ export default function SwissMap({ year, clim, nukes, showStress, selected, onSe
             </g>
           );
         })}
+        {layers.borders && borderArrows.map((a) => {
+          const name = bx?.names?.[a.id] || a.id;
+          const lines = [`${name} · net ${a.d.net_gwh >= 0 ? '+' : '−'}${twh(Math.abs(a.d.net_gwh))} TWh`,
+            `→ ${twh(a.d.export_gwh)} TWh out`, `← ${twh(a.d.import_gwh)} TWh in`];
+          const bw = 124; const bh = 46;
+          const x0 = a.label.align === 'end' ? a.lx - bw : a.lx;
+          return (
+            <g key={a.id} className="border-x"
+               onMouseEnter={() => setPvHover({ kind: 'border', id: a.id, name, year: bxYear.year, months: bxYear.months, ...a.d, total: bxYear.total })}
+               onMouseLeave={() => setPvHover(null)}>
+              <circle cx={a.ax} cy={a.ay} r={ARROW_LEN / 2 + 6} className="hit" />
+              <path d={a.exportPath} className="bx-arrow" style={{ fill: BORDER_COLORS.export }} />
+              <path d={a.importPath} className="bx-arrow" style={{ fill: BORDER_COLORS.import }} />
+              <g transform={`translate(${x0},${a.ly - bh / 2})`} className="bx-label">
+                <rect width={bw} height={bh} rx="6" />
+                <text x="7" y="14" className="bx-l1">{lines[0]}</text>
+                <text x="7" y="28" style={{ fill: BORDER_COLORS.export }}>{lines[1]}</text>
+                <text x="7" y="41" style={{ fill: BORDER_COLORS.import }}>{lines[2]}</text>
+              </g>
+            </g>
+          );
+        })}
         {!geo && <text x={W / 2} y={H / 2} textAnchor="middle" className="map-label">Loading map…</text>}
       </svg>
+      {layers.borders && bxYear && (
+        <label className="bx-year">
+          <span className="bx-year-top"><span>Cross-border exchange</span>
+            <b>{bxYear.year}{bxYear.partial ? ` (Jan–${['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][bxYear.months]})` : ''}</b></span>
+          <input type="range" min={bxMin} max={bxMax} step={1} value={bxYear.year} onChange={(e) => setBorderYear(+e.target.value)} aria-label="Year of cross-border exchange" />
+          <span className="bx-year-ends"><span>{bxMin}</span><span>{bxMax}</span></span>
+        </label>
+      )}
       <div className={`map-info ${showInfo ? 'open' : ''}`} ref={infoRef}>
         <button type="button" className="map-info-btn" aria-expanded={showInfo} onClick={() => setShowInfo((v) => !v)}>
           <span aria-hidden="true">ⓘ</span> Reading the map
@@ -209,6 +296,7 @@ export default function SwissMap({ year, clim, nukes, showStress, selected, onSe
             <li>Hydro stations: BFE list of large-scale plants (71 shown, ~13.2 GW). Switzerland in total: 701 plants ≥ 300 kW, 16,475 MW, 37.2 TWh/yr ≈ 58.5 % of production; Valais and Graubünden supply almost half.</li>
             <li>The coloured <b>ring</b> shows climate stress for the selected year and scenario.</li>
             <li><b>Yellow</b> circles: installed PV per canton; diamonds: large PV plants. <b>Squares</b>: battery installations with capacity over 5 MW, coloured by status — solid = operational or being built (until end 2026), outline = in development (until 2030), light red dashed = proposal (planned). Circle and square area ∝ MW, on one scale for all technologies.</li>
+            <li><b>Capacity at borders</b>: arrows show the physical cross-border exchange per neighbour and year (Swissgrid Energieübersicht CH, 2009–2026) — <b style={{ color: BORDER_COLORS.export }}>orange</b> = from Switzerland, <b style={{ color: BORDER_COLORS.import }}>purple</b> = into Switzerland, width ∝ TWh per year on one scale for all years. Hover a border for the peak MW used.</li>
           </ul>
         )}
       </div>
@@ -237,6 +325,13 @@ export default function SwissMap({ year, clim, nukes, showStress, selected, onSe
           ))}
         </div>
       )}
+      {layers.borders && bxYear && (
+        <div className="map-legend">
+          <span className="lg"><i className="lg-arrow" style={{ background: BORDER_COLORS.export }} />Export from CH</span>
+          <span className="lg"><i className="lg-arrow" style={{ background: BORDER_COLORS.import }} />Import to CH</span>
+          <span className="lg muted">Arrow width ∝ energy exchanged in {bxYear.year}{bxYear.partial ? ` (${bxYear.months} months)` : ''} · CH total: {twh(bxYear.total.export_gwh)} TWh out, {twh(bxYear.total.import_gwh)} TWh in · Swissgrid</span>
+        </div>
+      )}
       {showStress && (
         <div className="map-legend">
           <span className="muted">Climate stress ring:</span>
@@ -248,7 +343,13 @@ export default function SwissMap({ year, clim, nukes, showStress, selected, onSe
 
       {pvHover && (
         <div className="plant-card">
-          {pvHover.kind === 'battery' ? <>
+          {pvHover.kind === 'border' ? <>
+            <div className="pc-head"><strong>Switzerland ⇄ {pvHover.name}</strong><span className="muted">{pvHover.year}{pvHover.months < 12 ? ` · ${pvHover.months} months` : ''}</span></div>
+            <div className="pc-row"><span><b style={{ color: BORDER_COLORS.export }}>→</b> Export</span><span><b>{twh(pvHover.export_gwh, 2)} TWh</b> · peak {fmtN(pvHover.peak_export_mw)} MW</span></div>
+            <div className="pc-row"><span><b style={{ color: BORDER_COLORS.import }}>←</b> Import</span><span><b>{twh(pvHover.import_gwh, 2)} TWh</b> · peak {fmtN(pvHover.peak_import_mw)} MW</span></div>
+            <div className="pc-row"><span>Net {pvHover.net_gwh >= 0 ? 'export' : 'import'}</span><span><b>{pvHover.net_gwh >= 0 ? '+' : '−'}{twh(Math.abs(pvHover.net_gwh), 2)} TWh</b></span></div>
+            <p className="pc-note">Physical exchange over the border, summed from Swissgrid 15-min data (Energieübersicht CH). Peak = highest quarter-hour, i.e. the transfer capacity actually used.</p>
+          </> : pvHover.kind === 'battery' ? <>
             <div className="pc-head"><strong>{pvHover.name}</strong><span className="muted">{pvHover.canton_code}</span></div>
             <div className="pc-row"><span>Battery installation · <b style={{ color: (BESS_STATUS[pvHover.status] || {}).color }}>{(BESS_STATUS[pvHover.status] || {}).solid ? '■' : '□'}</b> {(BESS_STATUS[pvHover.status] || {}).label || pvHover.status}</span>
               <span><b>{fmtN(pvHover.power_mw, 1)} MW</b>{pvHover.energy_mwh ? ` · ${fmtN(pvHover.energy_mwh, 1)} MWh` : ''}</span></div>

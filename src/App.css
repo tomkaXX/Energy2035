@@ -242,3 +242,19 @@ select { font: inherit; font-size: 13px; padding: 4px 6px; border-radius: 6px; b
 .today-lede { font-size: 12px; margin: 4px 0 6px; color: var(--text-secondary); }
 .today-tbl td.ok { color: #1e7b4e; } .today-tbl td.warn { color: #b07800; } .today-tbl td.bad { color: #c0392b; font-weight: 600; }
 .today-tbl th .muted { font-weight: 400; font-size: 10px; }
+
+/* Capacity at borders: cross-border exchange arrows + year slider */
+.border-x { cursor: pointer; }
+.border-x .hit { fill: transparent; }
+.bx-arrow { stroke: var(--surface-1, #fff); stroke-width: 1; opacity: 0.92; }
+.border-x:hover .bx-arrow { opacity: 1; }
+.bx-label rect { fill: var(--surface-1, #fff); fill-opacity: 0.9; stroke: var(--border); }
+.bx-label text { font-size: 10.5px; fill: var(--text-secondary); }
+.bx-label .bx-l1 { font-weight: 600; fill: var(--text-primary); }
+.bx-year { position: absolute; left: 8px; top: 8px; width: 250px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px 4px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.08); z-index: 3; display: flex; flex-direction: column; gap: 2px; }
+.bx-year-top { display: flex; justify-content: space-between; gap: 8px; color: var(--text-secondary); white-space: nowrap; }
+.bx-year-top b { color: var(--text-primary); }
+.bx-year input[type="range"] { width: 100%; accent-color: #e07b39; }
+.bx-year-ends { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-muted, var(--text-secondary)); }
+.lg i.lg-arrow { width: 16px; height: 6px; border-radius: 2px; }
+@media (max-width: 720px) { .bx-year { position: static; width: auto; margin-bottom: 8px; } }
