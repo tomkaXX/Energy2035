@@ -74,6 +74,8 @@ body { padding-bottom: 52px; }
 .site-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: var(--surface-1, #fff); border-top: 1px solid var(--border, rgba(0,0,0,.12)); box-shadow: 0 -2px 8px rgba(0,0,0,.05); font-size: 13px; color: var(--text-secondary, #555); }
 .site-footer .sf-inner { max-width: 1280px; margin: 0 auto; padding: 9px 20px; display: flex; gap: 6px 16px; flex-wrap: wrap; align-items: baseline; }
 .site-footer .sf-title { font-weight: 600; color: var(--text-primary, #222); }
+.site-footer .sf-program { font-weight: 600; }
+.site-footer .sf-sep { align-self: center; width: 1px; height: 14px; background: var(--border, rgba(0,0,0,.12)); }
 .site-footer .sf-authors { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px 28px; flex-wrap: wrap; }
 .site-footer a { color: var(--series-1, #2877c4); text-decoration: underline; text-underline-offset: 2px; }
 @media (max-width: 640px) { body { padding-bottom: 84px; } .site-footer { font-size: 12px; } }

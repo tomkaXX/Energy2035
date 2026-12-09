@@ -173,7 +173,7 @@ export default function BordersData() {
   return (
     <div className="data-grid">
       <section className="panel data-card wide bx-head">
-        <div className="dc-head"><h3>Capacity at borders · Germany, Austria, Italy, France</h3><span className="muted">Swissgrid Energieübersicht CH · Energy-Charts prices</span></div>
+        <div className="dc-head"><h3>Capacity at borders · Germany, Austria, Italy, France</h3><span className="muted">Swissgrid Energieübersicht CH · ENTSO-E / Energy-Charts prices</span></div>
         <label className="ctl bx-slider">
           <span className="ctl-top"><span>Year</span><b>{sel.year}{sel.months < 12 ? ` (Jan–${MONTHS[sel.months - 1]})` : ''}</b></span>
           <input type="range" min={first} max={last} step={1} value={sel.year} onChange={(e) => setYear(+e.target.value)} />
@@ -186,7 +186,7 @@ export default function BordersData() {
             <div key={c} className="kpi"><div className="kpi-v">{sel.borders[c].net_gwh >= 0 ? '+' : '−'}{twh(Math.abs(sel.borders[c].net_gwh))} TWh</div><div className="kpi-l">Net with {data.names[c]}</div></div>
           ))}
         </div>
-        <p className="foot">Flows are the physical exchange over each border (Swissgrid, “Verbundaustausch”, 15-min data averaged per day); the files hold no NTC capacities. The flow scale per border is fixed over {first}–{last}. Spot price difference = neighbour − CH day-ahead price (Energy-Charts; DE-LU, AT, FR, IT-North; DE-AT-LU before 10/2018).</p>
+        <p className="foot">Flows are the physical exchange over each border (Swissgrid, “Verbundaustausch”, 15-min data averaged per day); the files hold no NTC capacities. The flow scale per border is fixed over {first}–{last}. Spot price difference = neighbour − CH day-ahead price (ENTSO-E Transparency, gaps filled from Energy-Charts; zones DE-LU, AT, FR, IT-North; DE-AT-LU before 10/2018).</p>
       </section>
       {ORDER.map((c) => <Border key={c} id={c} name={data.names[c]} yr={sel} range={ranges[c]} />)}
     </div>

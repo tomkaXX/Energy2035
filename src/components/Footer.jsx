@@ -19,6 +19,8 @@ export default function Footer() {
   return (
     <footer className="site-footer">
       <div className="sf-inner">
+        <a className="sf-program" href="https://esc.ethz.ch/industry/entrepreneurship/energy-now.html" target="_blank" rel="noreferrer">Energy Now! - ETH Zurich</a>
+        <span className="sf-sep" aria-hidden="true" />
         <span className="sf-title">Authors</span>
         <ul className="sf-authors">
           {AUTHORS.map((a) => (
