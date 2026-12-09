@@ -1,6 +1,7 @@
 """Today's hourly Swiss price: model vs. actual day-ahead price.
 
     python -m pfc2035 today                 # today (Swiss time)
+    python -m pfc2035 today --date yesterday   # complete day: model vs. final day-ahead prices (daily job)
     python -m pfc2035 today --date 2026-11-25
 
 Model inputs for the day
@@ -10,14 +11,20 @@ Model inputs for the day
     ("analog day"), with today's calendar, gas/CO₂ and reservoir filling.
 Actual price
   * ENTSO-E day-ahead price for CH (the source behind euenergy.live), averaged to hours;
+  * else Energy-Charts (api.energy-charts.info, same EPEX prices, no key needed);
   * or data/csv/actual_prices/ch_dayahead_<date>.csv (columns hour, eur_mwh or chf_mwh) saved by hand.
 CHF conversion: export.today_fx_eur_chf in settings.yaml (or --fx). Prices exclude grid fees, levies and VAT.
-Writes outputs/today.json and copies it to the React app (public/pfc2035/today.json).
+Writes outputs/today.json and copies it to the React app (public/pfc2035/today.json), and appends the day's
+error to price_check_history.json (one row per day, newest last). PFC2035_REACT_DIR overrides the React folder
+(used by the GitHub Actions job .github/workflows/daily-price-check.yml).
 """
 from __future__ import annotations
 
 import json
+import os
 import shutil
+import urllib.request
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -93,10 +100,66 @@ def _actual_from_csv(day: pd.Timestamp, idx: pd.DatetimeIndex, fx: float) -> pd.
     return pd.Series(eur.values[: len(idx)], index=idx[: len(eur)]).reindex(idx)
 
 
+def _actual_from_energy_charts(day: pd.Timestamp, idx: pd.DatetimeIndex) -> pd.Series | None:
+    """CH day-ahead price from Energy-Charts (Fraunhofer ISE), no API key needed."""
+    url = (f"https://api.energy-charts.info/price?bzn=CH&start={day:%Y-%m-%d}"
+           f"&end={(day + pd.Timedelta(days=1)):%Y-%m-%d}")
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "pfc2035"}), timeout=60) as r:
+            d = json.loads(r.read().decode("utf-8"))
+    except Exception as e:  # noqa: BLE001
+        print(f"  ! Energy-Charts price not reachable: {type(e).__name__}: {e}")
+        return None
+    if not d.get("unix_seconds"):
+        return None
+    s = pd.Series(pd.to_numeric(pd.Series(d["price"]), errors="coerce").values,
+                  index=pd.to_datetime(pd.Series(d["unix_seconds"], dtype="int64"), unit="s", utc=True))
+    return _hourly(s, idx)
+
+
+def _react_dir(st: dict) -> Path | None:
+    env = os.environ.get("PFC2035_REACT_DIR", "").strip()
+    if env:
+        return Path(env)
+    return resolve(st.get("export", {}).get("react_public_dir"))
+
+
+def _update_history(out: dict, targets: list[Path], keep: int = 400) -> list[dict]:
+    """One row per checked day (model vs. actual), newest last; the first readable file is the base."""
+    hist = []
+    for t in targets:
+        f = t / "price_check_history.json"
+        if f.exists():
+            try:
+                hist = json.loads(f.read_text(encoding="utf-8")).get("days", [])
+                break
+            except Exception:  # noqa: BLE001
+                pass
+    s = out.get("summary") or {}
+    if s:
+        row = {"date": out["date"], "mape_pct": s.get("mape_pct"), "mae_eur_mwh": s.get("mae_eur_mwh"),
+               "avg_model_chf_kwh": s.get("avg_model_chf_kwh"), "avg_actual_chf_kwh": s.get("avg_actual_chf_kwh"),
+               "hours": sum(1 for h in out["hours"] if h["actual_eur_mwh"] is not None),
+               "inputs": "forecasts" if out["model_inputs"].startswith("ENTSO-E") else "analog day"}
+        hist = [h for h in hist if h.get("date") != row["date"]] + [row]
+        hist = sorted(hist, key=lambda h: h["date"])[-keep:]
+    txt = json.dumps({"updated": out["generated_at"], "days": hist}, ensure_ascii=False, indent=1)
+    for t in targets:
+        t.mkdir(parents=True, exist_ok=True)
+        (t / "price_check_history.json").write_text(txt, encoding="utf-8")
+    return hist
+
+
 def run(date: str | None = None, fx: float | None = None) -> dict:
     st = load_settings()
     fx = float(fx or st.get("export", {}).get("today_fx_eur_chf", 0.9223))
-    day = pd.Timestamp(date) if date else pd.Timestamp.now(tz=TZ).tz_localize(None).normalize()
+    now = pd.Timestamp.now(tz=TZ).tz_localize(None).normalize()
+    if date in (None, "", "today"):
+        day = now
+    elif date == "yesterday":
+        day = now - pd.Timedelta(days=1)
+    else:
+        day = pd.Timestamp(date)
     idx = _day_index(day)
     hist = pd.read_parquet(HOURLY_PARQUET)
 
@@ -135,6 +198,11 @@ def run(date: str | None = None, fx: float | None = None) -> dict:
     model = PriceModel.load(with_quantiles=True)
     pred = model.predict_frame(X)
 
+    actual_source = "ENTSO-E day-ahead CH (as on euenergy.live), excluding grid fees, levies and VAT"
+    if actual is None or actual.isna().all():
+        actual = _actual_from_energy_charts(day, idx)
+        if actual is not None and not actual.isna().all():
+            actual_source = "EPEX day-ahead CH via Energy-Charts (same prices as ENTSO-E / euenergy.live), excluding grid fees, levies and VAT"
     if actual is None or actual.isna().all():
         actual = _actual_from_csv(day, idx, fx)
         if actual is not None:
@@ -161,17 +229,20 @@ def run(date: str | None = None, fx: float | None = None) -> dict:
                 "avg_model_chf_kwh": round(float(np.mean([r["model_chf_kwh"] for r in ok])), 4),
                 "avg_actual_chf_kwh": round(float(np.mean([r["actual_chf_kwh"] for r in ok])), 4)}
     out = {"date": str(day.date()), "fx_eur_chf": fx, "model_inputs": source, "note": note.strip(),
-           "actual_source": "ENTSO-E day-ahead CH (as on euenergy.live), excluding grid fees, levies and VAT",
+           "actual_source": actual_source,
            "gas_eur_mwh": round(float(frame["gas_eur_mwh"].mean()), 2), "co2_eur_t": round(float(frame["co2_eur_t"].mean()), 2),
            "summary": summ, "hours": rows,
            "generated_at": pd.Timestamp.now(tz=TZ).strftime("%Y-%m-%d %H:%M")}
     p = WORK / "outputs" / "today.json"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    react = resolve(st.get("export", {}).get("react_public_dir"))
+    react = _react_dir(st)
+    targets = []
     if react is not None and react.parent.exists():
         react.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(p, react / "today.json")
+        targets.append(react)
+    hist = _update_history(out, targets + [p.parent])
     print(f"{out['date']}: model inputs = {source}")
     for r in rows:
         act = "   –  " if r["actual_chf_kwh"] is None else f"{r['actual_chf_kwh']:.3f}"
@@ -179,5 +250,5 @@ def run(date: str | None = None, fx: float | None = None) -> dict:
         print(f"  {r['hour']}  model {r['model_chf_kwh']:.3f}  actual {act} CHF/kWh{err}")
     if summ:
         print(f"MAE {summ['mae_eur_mwh']} EUR/MWh, mean |error| {summ['mape_pct']} %")
-    print(f"wrote {p}")
+    print(f"wrote {p}; history: {len(hist)} days")
     return out

@@ -258,3 +258,5 @@ select { font: inherit; font-size: 13px; padding: 4px 6px; border-radius: 6px; b
 .bx-year-ends { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-muted, var(--text-secondary)); }
 .lg i.lg-arrow { width: 16px; height: 6px; border-radius: 2px; }
 @media (max-width: 720px) { .bx-year { position: static; width: auto; margin-bottom: 8px; } }
+
+.today-sub { font-size: 13px; margin: 14px 0 4px; color: var(--text-primary); }
