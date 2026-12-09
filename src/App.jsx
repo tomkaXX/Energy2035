@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import SwissMap from './components/SwissMap.jsx';
 import PvPanel from './components/PvPanel.jsx';
 import TodayPrice from './components/TodayPrice.jsx';
+import SpotVs2035 from './components/SpotVs2035.jsx';
 import Section from './components/Section.jsx';
 import { LineChart, Heatmap, MiniBars } from './components/Charts.jsx';
 import { computePFC, defaultParams, toCSV, MONTHS } from './model/pfc.js';
@@ -102,6 +103,8 @@ export default function App() {
         </div>
         <button className="btn" onClick={download}>Download hourly PFC (CSV)</button>
       </header>
+
+      <SpotVs2035 />
 
       <div className="layout">
         <aside className="panel controls">

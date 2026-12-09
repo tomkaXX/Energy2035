@@ -260,3 +260,22 @@ select { font: inherit; font-size: 13px; padding: 4px 6px; border-radius: 6px; b
 @media (max-width: 720px) { .bx-year { position: static; width: auto; margin-bottom: 8px; } }
 
 .today-sub { font-size: 13px; margin: 14px 0 4px; color: var(--text-primary); }
+
+/* Explorer: spot price on a day, actual vs. 2035 scenarios (PV capture rate) */
+.spot35 { margin: 0 0 16px; }
+.spot35-head { display: flex; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; align-items: flex-start; }
+.spot35-head h2 { font-size: 16px; margin: 0 0 4px; }
+.spot35-head p { margin: 0; font-size: 13px; max-width: 680px; line-height: 1.45; }
+.spot35-date { display: flex; gap: 6px; align-items: center; }
+.spot35-date input[type="date"] { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-1); color: var(--text-primary); }
+.spot35-date .btn:disabled { opacity: 0.4; cursor: default; }
+.spot35-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; margin-top: 12px; align-items: start; }
+.spot35-kpis { display: flex; flex-direction: column; gap: 8px; }
+.spot35-kpi { border: 1px solid var(--border); border-left: 4px solid var(--text-primary); border-radius: 8px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+.spot35-kpi .k-l { font-size: 12px; color: var(--text-secondary); }
+.spot35-kpi .k-v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.spot35-kpi .k-v small { font-size: 13px; font-weight: 600; }
+.spot35-kpi .k-v small.neg { color: var(--critical); }
+.spot35-kpi .k-v small.pos { color: var(--good); }
+.spot35-kpi .k-s { font-size: 11px; color: var(--text-muted); }
+@media (max-width: 960px) { .spot35-body { grid-template-columns: 1fr; } }

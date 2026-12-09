@@ -150,6 +150,39 @@ def _update_history(out: dict, targets: list[Path], keep: int = 400) -> list[dic
     return hist
 
 
+def _update_spot_days(day: pd.Timestamp, idx: pd.DatetimeIndex, actual: pd.Series | None,
+                      pv: pd.Series | None, targets: list[Path]) -> None:
+    """Append the day's actual hourly CH price (+ PV shape when forecasts were used) to spot_ch_actual.json,
+    the data behind the explorer chart "2026 vs. 2035" (seeded with `python -m pfc2035 spot`)."""
+    if actual is None or actual.isna().sum() > 2:
+        return
+    base = None
+    for t in targets:
+        f = t / "spot_ch_actual.json"
+        if f.exists():
+            try:
+                base = json.loads(f.read_text(encoding="utf-8"))
+                break
+            except Exception:  # noqa: BLE001
+                pass
+    if base is None:
+        return  # not seeded yet
+    pvd = None
+    if pv is not None and pv.notna().all() and float(pv.sum()) > 0:
+        pvd = [round(float(v), 3) for v in pv.clip(lower=0)]
+    row = {"d": str(day.date()), "t0": idx[0].strftime("%Y-%m-%dT%H:%MZ"),
+           "p": [None if pd.isna(v) else round(float(v), 2) for v in actual], "pv": pvd}
+    old = {r["d"]: r for r in base.get("days", [])}
+    if row["pv"] is None and row["d"] in old:
+        row["pv"] = old[row["d"]].get("pv")
+    old[row["d"]] = row
+    base["days"] = [old[k] for k in sorted(old)]
+    base["updated"] = pd.Timestamp.now(tz=TZ).strftime("%Y-%m-%d %H:%M")
+    txt = json.dumps(base, ensure_ascii=False, separators=(",", ":"))
+    for t in targets:
+        (t / "spot_ch_actual.json").write_text(txt, encoding="utf-8")
+
+
 def run(date: str | None = None, fx: float | None = None) -> dict:
     st = load_settings()
     fx = float(fx or st.get("export", {}).get("today_fx_eur_chf", 0.9223))
@@ -243,6 +276,8 @@ def run(date: str | None = None, fx: float | None = None) -> dict:
         shutil.copyfile(p, react / "today.json")
         targets.append(react)
     hist = _update_history(out, targets + [p.parent])
+    pv_day = frame["ch_solar"] if source.startswith("ENTSO-E") and "ch_solar" in frame else None
+    _update_spot_days(day, idx, actual, pv_day, targets + [p.parent])
     print(f"{out['date']}: model inputs = {source}")
     for r in rows:
         act = "   –  " if r["actual_chf_kwh"] is None else f"{r['actual_chf_kwh']:.3f}"
