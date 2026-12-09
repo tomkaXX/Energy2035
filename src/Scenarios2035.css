@@ -124,3 +124,10 @@ body { padding-bottom: 52px; }
 .val-tbl td.ok, .foot .ok { color: #1e7b4e; }
 .val-tbl td.warn, .foot .warn { color: #b07800; }
 .val-tbl td.bad, .foot .bad { color: #c0392b; font-weight: 600; }
+
+/* Data tab · Capacity at borders */
+.bx-head .bx-slider { max-width: 420px; margin: 4px 0 6px; }
+.bx-head .bx-slider input[type="range"] { width: 100%; accent-color: #e07b39; }
+.bx-nodata { display: flex; flex-direction: column; gap: 6px; justify-content: center; min-height: 200px; padding: 16px; border: 1px dashed var(--border); border-radius: 10px; font-size: 13px; color: var(--text-secondary); }
+.bx-nodata b { color: var(--text-primary); }
+.bx-nodata code { font-size: 12px; }

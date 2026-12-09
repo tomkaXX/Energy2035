@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { LineChart } from './components/Charts.jsx';
 import { NATIONAL, PLANTS } from './data/plants.js';
 import { BESS_STATUS, bessSwatch } from './components/SwissMap.jsx';
+import BordersData from './components/BordersData.jsx';
 
 const DATA_URL = `${import.meta.env.BASE_URL}pfc2035/`;
 const v = typeof __BUILD_ID__ !== 'undefined' ? __BUILD_ID__ : '';
@@ -15,6 +16,7 @@ const SUBTABS = [
   ['wind', 'Wind', 'var(--series-3)'],
   ['thermal', 'Thermal', '#7a5c3e'],
   ['battery', 'Battery installations', '#1e7b4e'],
+  ['borders', 'Capacity at borders', '#e07b39'],
 ];
 
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -767,6 +769,7 @@ export default function DataTab() {
       {sub === 'nuclear' && <Nuclear st={stats} el={el} />}
       {sub === 'pv' && <Pv pv={pv} st={stats} el={el} />}
       {sub === 'battery' && <Battery pv={pv} />}
+      {sub === 'borders' && <BordersData />}
       {sub === 'overview' && <Overview el={el} />}
       {sub === 'thermal' && <Thermal st={stats} el={el} />}
       {sub === 'wind' && <Wind st={stats} el={el} summary={summary} />}
