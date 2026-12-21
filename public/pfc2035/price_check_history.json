@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20 11:49",
+ "updated": "2026-12-21 13:57",
  "days": [
   {
    "date": "2026-12-09",
@@ -88,6 +88,15 @@
    "mae_eur_mwh": 42.2,
    "avg_model_chf_kwh": 0.1275,
    "avg_actual_chf_kwh": 0.1665,
+   "hours": 24,
+   "inputs": "analog day"
+  },
+  {
+   "date": "2026-12-20",
+   "mape_pct": 18.5,
+   "mae_eur_mwh": 35.1,
+   "avg_model_chf_kwh": 0.1391,
+   "avg_actual_chf_kwh": 0.1715,
    "hours": 24,
    "inputs": "analog day"
   }
