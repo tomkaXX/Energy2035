@@ -1,258 +1,258 @@
 {
- "date": "2026-12-20",
+ "date": "2026-12-21",
  "fx_eur_chf": 0.9223,
- "model_inputs": "analog day 2026-11-15 from the hourly dataset (no forecasts available)",
+ "model_inputs": "analog day 2026-11-16 from the hourly dataset (no forecasts available)",
  "note": "",
  "actual_source": "EPEX day-ahead CH via Energy-Charts (same prices as ENTSO-E / euenergy.live), excluding grid fees, levies and VAT",
  "gas_eur_mwh": 80.74,
  "co2_eur_t": 83.41,
  "summary": {
-  "mae_eur_mwh": 35.1,
-  "mape_pct": 18.5,
-  "avg_model_chf_kwh": 0.1391,
-  "avg_actual_chf_kwh": 0.1715
+  "mae_eur_mwh": 43.4,
+  "mape_pct": 21.4,
+  "avg_model_chf_kwh": 0.1504,
+  "avg_actual_chf_kwh": 0.1904
  },
  "hours": [
   {
    "hour": "00:00",
-   "model_eur_mwh": 156.7,
-   "actual_eur_mwh": 174.4,
-   "model_chf_kwh": 0.1445,
-   "actual_chf_kwh": 0.1608,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -10.1
-  },
-  {
-   "hour": "01:00",
-   "model_eur_mwh": 144.69,
-   "actual_eur_mwh": 164.0,
-   "model_chf_kwh": 0.1335,
-   "actual_chf_kwh": 0.1513,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -11.8
-  },
-  {
-   "hour": "02:00",
-   "model_eur_mwh": 140.07,
-   "actual_eur_mwh": 160.0,
-   "model_chf_kwh": 0.1292,
-   "actual_chf_kwh": 0.1476,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -12.5
-  },
-  {
-   "hour": "03:00",
-   "model_eur_mwh": 139.53,
-   "actual_eur_mwh": 160.91,
-   "model_chf_kwh": 0.1287,
-   "actual_chf_kwh": 0.1484,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -13.3
-  },
-  {
-   "hour": "04:00",
-   "model_eur_mwh": 135.65,
-   "actual_eur_mwh": 160.99,
-   "model_chf_kwh": 0.1251,
-   "actual_chf_kwh": 0.1485,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -15.7
-  },
-  {
-   "hour": "05:00",
-   "model_eur_mwh": 144.38,
-   "actual_eur_mwh": 163.33,
-   "model_chf_kwh": 0.1332,
-   "actual_chf_kwh": 0.1506,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -11.6
-  },
-  {
-   "hour": "06:00",
-   "model_eur_mwh": 139.1,
-   "actual_eur_mwh": 167.44,
-   "model_chf_kwh": 0.1283,
-   "actual_chf_kwh": 0.1544,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -16.9
-  },
-  {
-   "hour": "07:00",
-   "model_eur_mwh": 143.64,
-   "actual_eur_mwh": 176.47,
-   "model_chf_kwh": 0.1325,
-   "actual_chf_kwh": 0.1628,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -18.6
-  },
-  {
-   "hour": "08:00",
-   "model_eur_mwh": 151.06,
-   "actual_eur_mwh": 183.29,
-   "model_chf_kwh": 0.1393,
-   "actual_chf_kwh": 0.169,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -17.6
-  },
-  {
-   "hour": "09:00",
-   "model_eur_mwh": 149.42,
-   "actual_eur_mwh": 185.0,
-   "model_chf_kwh": 0.1378,
-   "actual_chf_kwh": 0.1706,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -19.2
-  },
-  {
-   "hour": "10:00",
-   "model_eur_mwh": 146.02,
-   "actual_eur_mwh": 183.0,
-   "model_chf_kwh": 0.1347,
-   "actual_chf_kwh": 0.1688,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -20.2
-  },
-  {
-   "hour": "11:00",
-   "model_eur_mwh": 149.32,
-   "actual_eur_mwh": 180.01,
-   "model_chf_kwh": 0.1377,
-   "actual_chf_kwh": 0.166,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -17.0
-  },
-  {
-   "hour": "12:00",
-   "model_eur_mwh": 137.19,
-   "actual_eur_mwh": 180.1,
-   "model_chf_kwh": 0.1265,
-   "actual_chf_kwh": 0.1661,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -23.8
-  },
-  {
-   "hour": "13:00",
-   "model_eur_mwh": 136.84,
-   "actual_eur_mwh": 185.28,
-   "model_chf_kwh": 0.1262,
-   "actual_chf_kwh": 0.1709,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -26.1
-  },
-  {
-   "hour": "14:00",
-   "model_eur_mwh": 140.68,
-   "actual_eur_mwh": 192.26,
-   "model_chf_kwh": 0.1297,
-   "actual_chf_kwh": 0.1773,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -26.8
-  },
-  {
-   "hour": "15:00",
-   "model_eur_mwh": 160.74,
-   "actual_eur_mwh": 202.6,
-   "model_chf_kwh": 0.1482,
-   "actual_chf_kwh": 0.1869,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -20.7
-  },
-  {
-   "hour": "16:00",
-   "model_eur_mwh": 168.61,
-   "actual_eur_mwh": 218.7,
-   "model_chf_kwh": 0.1555,
-   "actual_chf_kwh": 0.2017,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -22.9
-  },
-  {
-   "hour": "17:00",
-   "model_eur_mwh": 171.39,
-   "actual_eur_mwh": 221.81,
-   "model_chf_kwh": 0.1581,
-   "actual_chf_kwh": 0.2046,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -22.7
-  },
-  {
-   "hour": "18:00",
-   "model_eur_mwh": 166.58,
-   "actual_eur_mwh": 221.8,
-   "model_chf_kwh": 0.1536,
-   "actual_chf_kwh": 0.2046,
-   "p10_chf_kwh": null,
-   "p90_chf_kwh": null,
-   "error_pct": -24.9
-  },
-  {
-   "hour": "19:00",
-   "model_eur_mwh": 163.65,
-   "actual_eur_mwh": 216.6,
-   "model_chf_kwh": 0.1509,
-   "actual_chf_kwh": 0.1998,
+   "model_eur_mwh": 133.8,
+   "actual_eur_mwh": 176.9,
+   "model_chf_kwh": 0.1234,
+   "actual_chf_kwh": 0.1632,
    "p10_chf_kwh": null,
    "p90_chf_kwh": null,
    "error_pct": -24.4
   },
   {
-   "hour": "20:00",
-   "model_eur_mwh": 162.35,
-   "actual_eur_mwh": 203.46,
-   "model_chf_kwh": 0.1497,
-   "actual_chf_kwh": 0.1877,
+   "hour": "01:00",
+   "model_eur_mwh": 123.17,
+   "actual_eur_mwh": 172.58,
+   "model_chf_kwh": 0.1136,
+   "actual_chf_kwh": 0.1592,
    "p10_chf_kwh": null,
    "p90_chf_kwh": null,
-   "error_pct": -20.2
+   "error_pct": -28.6
+  },
+  {
+   "hour": "02:00",
+   "model_eur_mwh": 115.39,
+   "actual_eur_mwh": 170.7,
+   "model_chf_kwh": 0.1064,
+   "actual_chf_kwh": 0.1574,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -32.4
+  },
+  {
+   "hour": "03:00",
+   "model_eur_mwh": 107.1,
+   "actual_eur_mwh": 169.15,
+   "model_chf_kwh": 0.0988,
+   "actual_chf_kwh": 0.156,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -36.7
+  },
+  {
+   "hour": "04:00",
+   "model_eur_mwh": 94.86,
+   "actual_eur_mwh": 170.0,
+   "model_chf_kwh": 0.0875,
+   "actual_chf_kwh": 0.1568,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -44.2
+  },
+  {
+   "hour": "05:00",
+   "model_eur_mwh": 130.54,
+   "actual_eur_mwh": 174.55,
+   "model_chf_kwh": 0.1204,
+   "actual_chf_kwh": 0.161,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -25.2
+  },
+  {
+   "hour": "06:00",
+   "model_eur_mwh": 147.81,
+   "actual_eur_mwh": 198.01,
+   "model_chf_kwh": 0.1363,
+   "actual_chf_kwh": 0.1826,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -25.4
+  },
+  {
+   "hour": "07:00",
+   "model_eur_mwh": 161.82,
+   "actual_eur_mwh": 221.81,
+   "model_chf_kwh": 0.1493,
+   "actual_chf_kwh": 0.2046,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -27.0
+  },
+  {
+   "hour": "08:00",
+   "model_eur_mwh": 188.89,
+   "actual_eur_mwh": 232.38,
+   "model_chf_kwh": 0.1742,
+   "actual_chf_kwh": 0.2143,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -18.7
+  },
+  {
+   "hour": "09:00",
+   "model_eur_mwh": 181.62,
+   "actual_eur_mwh": 233.45,
+   "model_chf_kwh": 0.1675,
+   "actual_chf_kwh": 0.2153,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -22.2
+  },
+  {
+   "hour": "10:00",
+   "model_eur_mwh": 168.83,
+   "actual_eur_mwh": 227.09,
+   "model_chf_kwh": 0.1557,
+   "actual_chf_kwh": 0.2094,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -25.7
+  },
+  {
+   "hour": "11:00",
+   "model_eur_mwh": 164.38,
+   "actual_eur_mwh": 224.66,
+   "model_chf_kwh": 0.1516,
+   "actual_chf_kwh": 0.2072,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -26.8
+  },
+  {
+   "hour": "12:00",
+   "model_eur_mwh": 162.7,
+   "actual_eur_mwh": 222.41,
+   "model_chf_kwh": 0.1501,
+   "actual_chf_kwh": 0.2051,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -26.8
+  },
+  {
+   "hour": "13:00",
+   "model_eur_mwh": 161.9,
+   "actual_eur_mwh": 224.01,
+   "model_chf_kwh": 0.1493,
+   "actual_chf_kwh": 0.2066,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -27.7
+  },
+  {
+   "hour": "14:00",
+   "model_eur_mwh": 174.15,
+   "actual_eur_mwh": 226.0,
+   "model_chf_kwh": 0.1606,
+   "actual_chf_kwh": 0.2084,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -22.9
+  },
+  {
+   "hour": "15:00",
+   "model_eur_mwh": 194.08,
+   "actual_eur_mwh": 233.93,
+   "model_chf_kwh": 0.179,
+   "actual_chf_kwh": 0.2157,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -17.0
+  },
+  {
+   "hour": "16:00",
+   "model_eur_mwh": 198.91,
+   "actual_eur_mwh": 234.95,
+   "model_chf_kwh": 0.1835,
+   "actual_chf_kwh": 0.2167,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -15.3
+  },
+  {
+   "hour": "17:00",
+   "model_eur_mwh": 206.99,
+   "actual_eur_mwh": 233.8,
+   "model_chf_kwh": 0.1909,
+   "actual_chf_kwh": 0.2156,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -11.5
+  },
+  {
+   "hour": "18:00",
+   "model_eur_mwh": 205.76,
+   "actual_eur_mwh": 227.01,
+   "model_chf_kwh": 0.1898,
+   "actual_chf_kwh": 0.2094,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -9.4
+  },
+  {
+   "hour": "19:00",
+   "model_eur_mwh": 202.83,
+   "actual_eur_mwh": 219.0,
+   "model_chf_kwh": 0.1871,
+   "actual_chf_kwh": 0.202,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -7.4
+  },
+  {
+   "hour": "20:00",
+   "model_eur_mwh": 190.41,
+   "actual_eur_mwh": 208.31,
+   "model_chf_kwh": 0.1756,
+   "actual_chf_kwh": 0.1921,
+   "p10_chf_kwh": null,
+   "p90_chf_kwh": null,
+   "error_pct": -8.6
   },
   {
    "hour": "21:00",
-   "model_eur_mwh": 162.23,
-   "actual_eur_mwh": 197.9,
-   "model_chf_kwh": 0.1496,
-   "actual_chf_kwh": 0.1825,
+   "model_eur_mwh": 175.05,
+   "actual_eur_mwh": 194.0,
+   "model_chf_kwh": 0.1615,
+   "actual_chf_kwh": 0.1789,
    "p10_chf_kwh": null,
    "p90_chf_kwh": null,
-   "error_pct": -18.0
+   "error_pct": -9.8
   },
   {
    "hour": "22:00",
-   "model_eur_mwh": 158.84,
-   "actual_eur_mwh": 188.2,
-   "model_chf_kwh": 0.1465,
-   "actual_chf_kwh": 0.1736,
+   "model_eur_mwh": 164.43,
+   "actual_eur_mwh": 184.47,
+   "model_chf_kwh": 0.1517,
+   "actual_chf_kwh": 0.1701,
    "p10_chf_kwh": null,
    "p90_chf_kwh": null,
-   "error_pct": -15.6
+   "error_pct": -10.9
   },
   {
    "hour": "23:00",
-   "model_eur_mwh": 151.86,
-   "actual_eur_mwh": 175.28,
-   "model_chf_kwh": 0.1401,
-   "actual_chf_kwh": 0.1617,
+   "model_eur_mwh": 157.63,
+   "actual_eur_mwh": 174.37,
+   "model_chf_kwh": 0.1454,
+   "actual_chf_kwh": 0.1608,
    "p10_chf_kwh": null,
    "p90_chf_kwh": null,
-   "error_pct": -13.4
+   "error_pct": -9.6
   }
  ],
- "generated_at": "2026-12-21 13:57"
+ "generated_at": "2026-12-22 13:40"
 }
